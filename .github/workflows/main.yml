@@ -10,10 +10,20 @@ jobs:
     runs-on: windows-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
       
     - name: Add msbuild to PATH
       uses: microsoft/setup-msbuild@v2
+
+    - name: Install v143 MFC (x64/x86)
+      shell: powershell
+      run: |
+        $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+        & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe" modify `
+          --installPath "$vsPath" `
+          --add Microsoft.VisualStudio.Component.VC.v143.x86.x64 `
+          --add Microsoft.VisualStudio.Component.VC.v143.MFC `
+          --quiet --norestart --nocache
       
     - name: Run msbuild
       run: msbuild TrafficMonitor_Lite.sln -p:configuration="Release (lite)" -p:platform=x64 -p:platformToolset=v143
@@ -25,7 +35,7 @@ jobs:
         format: YYYYMMDD_HHmmss
         utcOffset: "+08:00"
       
-    - name : Upload artifact
+    - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
         name: x64_${{ steps.current-time.outputs.formattedTime }}_TrafficMonitor
@@ -33,7 +43,7 @@ jobs:
           Bin/x64/Release (lite)/TrafficMonitor.exe
           Bin/x64/Release (lite)/*.dll
 
-    - name : Upload pdb files
+    - name: Upload pdb files
       uses: actions/upload-artifact@v4
       with:
         name: x64_${{ steps.current-time.outputs.formattedTime }}_pdb
@@ -43,10 +53,20 @@ jobs:
     runs-on: windows-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
       
     - name: Add msbuild to PATH
       uses: microsoft/setup-msbuild@v2
+
+    - name: Install v143 MFC (x64/x86)
+      shell: powershell
+      run: |
+        $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+        & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe" modify `
+          --installPath "$vsPath" `
+          --add Microsoft.VisualStudio.Component.VC.v143.x86.x64 `
+          --add Microsoft.VisualStudio.Component.VC.v143.MFC `
+          --quiet --norestart --nocache
       
     - name: Run msbuild
       run: msbuild TrafficMonitor_Lite.sln -p:configuration="Release (lite)" -p:platform=x86 -p:platformToolset=v143
@@ -58,7 +78,7 @@ jobs:
         format: YYYYMMDD_HHmmss
         utcOffset: "+08:00"
       
-    - name : Upload artifact
+    - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
         name: x86_${{ steps.current-time.outputs.formattedTime }}_TrafficMonitor
@@ -66,7 +86,7 @@ jobs:
           Bin/Release (lite)/TrafficMonitor.exe
           Bin/Release (lite)/*.dll
       
-    - name : Upload pdb files
+    - name: Upload pdb files
       uses: actions/upload-artifact@v4
       with:
         name: x86_${{ steps.current-time.outputs.formattedTime }}_pdb
@@ -76,10 +96,22 @@ jobs:
     runs-on: windows-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
       
     - name: Add msbuild to PATH
       uses: microsoft/setup-msbuild@v2
+
+    - name: Install v143 MFC (ARM64EC)
+      shell: powershell
+      run: |
+        $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+        & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe" modify `
+          --installPath "$vsPath" `
+          --add Microsoft.VisualStudio.Component.VC.v143.x86.x64 `
+          --add Microsoft.VisualStudio.Component.VC.v143.ARM64EC `
+          --add Microsoft.VisualStudio.Component.VC.v143.MFC `
+          --add Microsoft.VisualStudio.Component.VC.v143.MFC.ARM64 `
+          --quiet --norestart --nocache
       
     - name: Run msbuild
       run: msbuild TrafficMonitor_Lite.sln -p:configuration="Release (lite)" -p:platform=ARM64EC -p:platformToolset=v143
@@ -91,10 +123,7 @@ jobs:
         format: YYYYMMDD_HHmmss
         utcOffset: "+08:00"
 
-    # - name: Move dll file path 
-    #   run: mv Bin/x64/Release/*.dll  Bin/ARM64EC/Release/
-
-    - name : Upload artifact
+    - name: Upload artifact
       uses: actions/upload-artifact@v4
       with:
         name: arm64EC_${{ steps.current-time.outputs.formattedTime }}_TrafficMonitor
@@ -102,7 +131,7 @@ jobs:
           Bin/ARM64EC/Release (lite)/TrafficMonitor.exe
           Bin/ARM64EC/Release (lite)/*.dll
 
-    - name : Upload pdb files
+    - name: Upload pdb files
       uses: actions/upload-artifact@v4
       with:
         name: arm64EC_${{ steps.current-time.outputs.formattedTime }}_pdb
