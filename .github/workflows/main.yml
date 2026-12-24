@@ -15,7 +15,10 @@ jobs:
     - name: Add msbuild to PATH
       uses: microsoft/setup-msbuild@v2
 
-    - name: Install v143 MFC (x64/x86)
+    - name: Setup NuGet
+      uses: NuGet/setup-nuget@v2
+
+    - name: Install v143 MFC & .NET SDK (x64/x86)
       shell: powershell
       run: |
         $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
@@ -24,12 +27,17 @@ jobs:
           "--installPath", "`"$vsPath`"",
           "--add", "Microsoft.VisualStudio.Component.VC.14.44.17.14.x86.x64",
           "--add", "Microsoft.VisualStudio.Component.VC.14.44.17.14.MFC",
+          "--add", "Microsoft.Net.Component.4.8.SDK",
+          "--add", "Microsoft.Net.Component.4.8.TargetingPack",
           "--quiet", "--norestart", "--nocache"
         )
         Start-Process -FilePath "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe" -ArgumentList $args -Wait -NoNewWindow
+
+    - name: Restore NuGet packages
+      run: nuget restore TrafficMonitor.sln
       
     - name: Run msbuild
-      run: msbuild TrafficMonitor_Lite.sln -p:configuration="Release (lite)" -p:platform=x64 -p:platformToolset=v143
+      run: msbuild TrafficMonitor.sln -p:configuration="Release" -p:platform=x64 -p:platformToolset=v143
       
     - name: Get current time
       uses: josStorer/get-current-time@v2.0.2
@@ -43,14 +51,14 @@ jobs:
       with:
         name: x64_${{ steps.current-time.outputs.formattedTime }}_TrafficMonitor
         path: |
-          Bin/x64/Release (lite)/TrafficMonitor.exe
-          Bin/x64/Release (lite)/*.dll
+          Bin/x64/Release/TrafficMonitor.exe
+          Bin/x64/Release/*.dll
 
     - name: Upload pdb files
       uses: actions/upload-artifact@v4
       with:
         name: x64_${{ steps.current-time.outputs.formattedTime }}_pdb
-        path: Bin/x64/Release (lite)/*.pdb
+        path: Bin/x64/Release/*.pdb
 
   x86_build:
     runs-on: windows-latest
@@ -61,7 +69,10 @@ jobs:
     - name: Add msbuild to PATH
       uses: microsoft/setup-msbuild@v2
 
-    - name: Install v143 MFC (x64/x86)
+    - name: Setup NuGet
+      uses: NuGet/setup-nuget@v2
+
+    - name: Install v143 MFC & .NET SDK (x64/x86)
       shell: powershell
       run: |
         $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
@@ -70,12 +81,17 @@ jobs:
           "--installPath", "`"$vsPath`"",
           "--add", "Microsoft.VisualStudio.Component.VC.14.44.17.14.x86.x64",
           "--add", "Microsoft.VisualStudio.Component.VC.14.44.17.14.MFC",
+          "--add", "Microsoft.Net.Component.4.8.SDK",
+          "--add", "Microsoft.Net.Component.4.8.TargetingPack",
           "--quiet", "--norestart", "--nocache"
         )
         Start-Process -FilePath "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe" -ArgumentList $args -Wait -NoNewWindow
+
+    - name: Restore NuGet packages
+      run: nuget restore TrafficMonitor.sln
       
     - name: Run msbuild
-      run: msbuild TrafficMonitor_Lite.sln -p:configuration="Release (lite)" -p:platform=x86 -p:platformToolset=v143
+      run: msbuild TrafficMonitor.sln -p:configuration="Release" -p:platform=x86 -p:platformToolset=v143
       
     - name: Get current time
       uses: josStorer/get-current-time@v2.0.2
@@ -89,14 +105,14 @@ jobs:
       with:
         name: x86_${{ steps.current-time.outputs.formattedTime }}_TrafficMonitor
         path: |
-          Bin/Release (lite)/TrafficMonitor.exe
-          Bin/Release (lite)/*.dll
+          Bin/Release/TrafficMonitor.exe
+          Bin/Release/*.dll
       
     - name: Upload pdb files
       uses: actions/upload-artifact@v4
       with:
         name: x86_${{ steps.current-time.outputs.formattedTime }}_pdb
-        path: Bin/Release (lite)/*.pdb
+        path: Bin/Release/*.pdb
 
   arm64ec_build:
     runs-on: windows-latest
@@ -107,7 +123,10 @@ jobs:
     - name: Add msbuild to PATH
       uses: microsoft/setup-msbuild@v2
 
-    - name: Install v143 MFC (ARM64EC)
+    - name: Setup NuGet
+      uses: NuGet/setup-nuget@v2
+
+    - name: Install v143 MFC & .NET SDK (ARM64EC)
       shell: powershell
       run: |
         $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
@@ -118,12 +137,17 @@ jobs:
           "--add", "Microsoft.VisualStudio.Component.VC.14.44.17.14.ARM64EC",
           "--add", "Microsoft.VisualStudio.Component.VC.14.44.17.14.MFC",
           "--add", "Microsoft.VisualStudio.Component.VC.14.44.17.14.MFC.ARM64",
+          "--add", "Microsoft.Net.Component.4.8.SDK",
+          "--add", "Microsoft.Net.Component.4.8.TargetingPack",
           "--quiet", "--norestart", "--nocache"
         )
         Start-Process -FilePath "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vs_installer.exe" -ArgumentList $args -Wait -NoNewWindow
+
+    - name: Restore NuGet packages
+      run: nuget restore TrafficMonitor.sln
       
     - name: Run msbuild
-      run: msbuild TrafficMonitor_Lite.sln -p:configuration="Release (lite)" -p:platform=ARM64EC -p:platformToolset=v143
+      run: msbuild TrafficMonitor.sln -p:configuration="Release" -p:platform=ARM64EC -p:platformToolset=v143
       
     - name: Get current time
       uses: josStorer/get-current-time@v2.0.2
@@ -137,11 +161,11 @@ jobs:
       with:
         name: arm64EC_${{ steps.current-time.outputs.formattedTime }}_TrafficMonitor
         path: |
-          Bin/ARM64EC/Release (lite)/TrafficMonitor.exe
-          Bin/ARM64EC/Release (lite)/*.dll
+          Bin/ARM64EC/Release/TrafficMonitor.exe
+          Bin/ARM64EC/Release/*.dll
 
     - name: Upload pdb files
       uses: actions/upload-artifact@v4
       with:
         name: arm64EC_${{ steps.current-time.outputs.formattedTime }}_pdb
-        path: Bin/ARM64EC/Release (lite)/*.pdb
+        path: Bin/ARM64EC/Release/*.pdb
